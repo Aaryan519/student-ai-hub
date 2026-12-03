@@ -23,9 +23,10 @@ jobs:
           if [ -n "$ZIP_FILE" ]; then unzip -oq "$ZIP_FILE" -d unzipped_app; fi
           PROJECT_DIR=$(dirname "$(find . -maxdepth 4 -name 'settings.gradle.kts' | head -n 1)")
           cd "$PROJECT_DIR"
-          cp -n local.properties.template local.properties || true
+          sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2") }\n        mavenCentral()|g' settings.gradle.kts
+          cp --update=none local.properties.template local.properties || true
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          gradle assembleDebug --no-daemon
+          gradle assembleDebug --no-daemon --max-workers=2
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
